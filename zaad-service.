@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zaad Service</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: #f0f4f3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .app-container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    .header {
+      background: #008751;
+      color: #ffffff;
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+    .header p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    .content {
+      padding: 20px;
+    }
+    .menu-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 14px;
+    }
+    .menu-btn {
+      width: 100%;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      background: #f7faf9;
+      border: 1px solid #d9e6e0;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+      color: #00663d;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .menu-btn:hover {
+      background: #008751;
+      color: #ffffff;
+    }
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+    }
+    .balance-box {
+      background: #e8f5ef;
+      border-left: 5px solid #008751;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .balance-box span {
+      font-size: 13px;
+      color: #555;
+    }
+    .balance-box h2 {
+      font-size: 28px;
+      color: #008751;
+      margin-top: 4px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #444;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    .action-btn {
+      width: 100%;
+      padding: 12px;
+      background: #008751;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .action-btn:hover {
+      background: #006b40;
+    }
+    .back-btn {
+      width: 100%;
+      padding: 10px;
+      background: #e5e7eb;
+      color: #333;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .message {
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .message.success {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .message.error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .history-list {
+      max-height: 180px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      border-top: 1px solid #eee;
+    }
+    .history-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+      color: #333;
+    }
+    .history-item small {
+      display: block;
+      color: #777;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <h1>Zaad Service</h1>
+      <p>Mobile Money Web App</p>
+    </div>
+
+    <div class="content">
+      <!-- Main Menu -->
+      <div id="menu-screen" class="screen active">
+        <div class="menu-title">Options Zaad</div>
+        <button class="menu-btn" onclick="showScreen('balance-screen')">1. Check Balance</button>
+        <button class="menu-btn" onclick="showScreen('send-screen')">2. Send Money</button>
+        <button class="menu-btn" onclick="showScreen('other-screen')">3. Other Options</button>
+      </div>
+
+      <!-- 1. Check Balance Screen -->
+      <div id="balance-screen" class="screen">
+        <div class="balance-box">
+          <span>Your Current Balance</span>
+          <h2 id="balance-display">$0.00</h2>
+        </div>
+        <div class="menu-title">Recent Transactions</div>
+        <div id="history-container" class="history-list"></div>
+        <button class="back-btn" onclick="showScreen('menu-screen')">← Back to Menu</button>
+      </div>
+
+      <!-- 2. Send Money Screen -->
+      <div id="send-screen" class="screen">
+        <div class="menu-title">Send Money</div>
+        <div id="send-msg" class="message"></div>
+        <label for="phone">Recipient Phone Number</label>
+        <input type="text" id="phone" placeholder="e.g. 0634000000" />
+        <label for="send-amount">Amount ($)</label>
+        <input type="number" id="send-amount" placeholder="Enter amount" min="1" step="0.01" />
+        <button class="action-btn" onclick="sendMoney()">Send Now</button>
+        <button class="back-btn" onclick="showScreen('menu-screen')">← Back to Menu</button>
+      </div>
+
+      <!-- 3. Other Options Screen -->
+      <div id="other-screen" class="screen">
+        <div class="menu-title">Other Options (Deposit / Reset)</div>
+        <div id="other-msg" class="message"></div>
+        <label for="deposit-amount">Deposit Money ($)</label>
+        <input type="number" id="deposit-amount" placeholder="Enter amount to add" min="1" step="0.01" />
+        <button class="action-btn" onclick="depositMoney()">Add Money to Balance</button>
+        <button class="action-btn" style="background:#b91c1c;" onclick="resetAccount()">Reset Account ($500)</button>
+        <button class="back-btn" onclick="showScreen('menu-screen')">← Back to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize Local Storage
+    if (localStorage.getItem('zaad_balance') === null) {
+      localStorage.setItem('zaad_balance', '500.00');
+    }
+    if (localStorage.getItem('zaad_history') === null) {
+      localStorage.setItem('zaad_history', JSON.stringify([]));
+    }
+
+    function getBalance() {
+      return parseFloat(localStorage.getItem('zaad_balance')) || 0;
+    }
+
+    function setBalance(amount) {
+      localStorage.setItem('zaad_balance', amount.toFixed(2));
+    }
+
+    function addTransaction(text) {
+      const history = JSON.parse(localStorage.getItem('zaad_history')) || [];
+      const date = new Date().toLocaleString();
+      history.unshift({ text, date });
+      localStorage.setItem('zaad_history', JSON.stringify(history));
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      clearMessages();
+
+      if (screenId === 'balance-screen') {
+        updateBalanceUI();
+      }
+    }
+
+    function clearMessages() {
+      ['send-msg', 'other-msg'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = 'message';
+        el.textContent = '';
+      });
+    }
+
+    function showMessage(elementId, text, type) {
+      const el = document.getElementById(elementId);
+      el.textContent = text;
+      el.className = `message ${type}`;
+    }
+
+    function updateBalanceUI() {
+      document.getElementById('balance-display').textContent = `$${getBalance().toFixed(2)}`;
+      const history = JSON.parse(localStorage.getItem('zaad_history')) || [];
+      const container = document.getElementById('history-container');
+
+      if (history.length === 0) {
+        container.innerHTML = '<div class="history-item">No transactions yet.</div>';
+        return;
+      }
+
+      container.innerHTML = history
+        .map(item => `<div class="history-item"><strong>${item.text}</strong><small>${item.date}</small></div>`)
+        .join('');
+    }
+
+    function sendMoney() {
+      const phone = document.getElementById('phone').value.trim();
+      const amount = parseFloat(document.getElementById('send-amount').value);
+      const currentBalance = getBalance();
+
+      if (!phone) {
+        return showMessage('send-msg', 'Please enter a phone number.', 'error');
+      }
+      if (isNaN(amount) || amount <= 0) {
+        return showMessage('send-msg', 'Please enter a valid amount.', 'error');
+      }
+      if (amount > currentBalance) {
+        return showMessage('send-msg', 'Insufficient balance!', 'error');
+      }
+
+      const newBalance = currentBalance - amount;
+      setBalance(newBalance);
+      addTransaction(`Sent $${amount.toFixed(2)} to ${phone}`);
+
+      document.getElementById('phone').value = '';
+      document.getElementById('send-amount').value = '';
+      showMessage('send-msg', `Success! Sent $${amount.toFixed(2)} to ${phone}. New balance: $${newBalance.toFixed(2)}`, 'success');
+    }
+
+    function depositMoney() {
+      const amount = parseFloat(document.getElementById('deposit-amount').value);
+      if (isNaN(amount) || amount <= 0) {
+        return showMessage('other-msg', 'Please enter a valid deposit amount.', 'error');
+      }
+
+      const newBalance = getBalance() + amount;
+      setBalance(newBalance);
+      addTransaction(`Deposited $${amount.toFixed(2)}`);
+
+      document.getElementById('deposit-amount').value = '';
+      showMessage('other-msg', `Deposited $${amount.toFixed(2)}. New balance: $${newBalance.toFixed(2)}`, 'success');
+    }
+
+    function resetAccount() {
+      setBalance(500);
+      localStorage.setItem('zaad_history', JSON.stringify([]));
+      showMessage('other-msg', 'Account reset to $500.00.', 'success');
+    }
+  </script>
+</body>
+</html>
